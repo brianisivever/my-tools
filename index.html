@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Goals</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --loan: #3b82f6;
+      --loan-glow: rgba(59, 130, 246, 0.35);
+      --weight: #10b981;
+      --weight-glow: rgba(16, 185, 129, 0.35);
+      --shelf: #a855f7;
+      --shelf-glow: rgba(168, 85, 247, 0.35);
+      --track: #2a3548;
+      --radius: 14px;
+      --reached: #34d399;
+      --next: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem 3rem;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(16, 185, 129, 0.08), transparent);
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .goal {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.35rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .goal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .goal-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .goal-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+    }
+
+    .goal-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .goal-pct {
+      font-size: 1.35rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .goal--loan .goal-pct { color: var(--loan); }
+    .goal--weight .goal-pct { color: var(--weight); }
+    .goal--shelf .goal-pct { color: var(--shelf); }
+
+    .goal-tabs {
+      display: flex;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+      padding: 0.35rem;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .goal-tab {
+      flex: 1;
+      padding: 0.65rem 0.4rem;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .goal-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .goal-tab[aria-selected="true"] {
+      color: var(--text);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .goal-tab--loan[aria-selected="true"] {
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    .goal-tab--weight[aria-selected="true"] {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .goal-tab--shelf[aria-selected="true"] {
+      background: rgba(168, 85, 247, 0.2);
+    }
+
+    .goal-panel {
+      display: none;
+    }
+
+    .goal-panel.active {
+      display: block;
+    }
+
+    .bar-wrap {
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .bar-fill {
+      height: 12px;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .goal--loan .bar-fill {
+      background: linear-gradient(90deg, #2563eb, var(--loan));
+      box-shadow: 0 0 20px var(--loan-glow);
+    }
+
+    .goal--weight .bar-fill {
+      background: linear-gradient(90deg, #059669, var(--weight));
+      box-shadow: 0 0 20px var(--weight-glow);
+    }
+
+    .goal--shelf .bar-fill {
+      background: linear-gradient(90deg, #7c3aed, var(--shelf));
+      box-shadow: 0 0 20px var(--shelf-glow);
+    }
+
+    .bar-track--weight {
+      height: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-track--weight .bar-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 100%;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    .weight-sparkline {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .bar-axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      font-weight: 600;
+    }
+
+    .bar-axis-labels span:last-child {
+      color: var(--text);
+    }
+
+    .bar-axis-labels span:first-child {
+      color: var(--weight);
+    }
+
+    .milestone-markers {
+      position: relative;
+      height: 28px;
+      margin-bottom: 0.75rem;
+    }
+
+    .milestone-marker {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 0;
+    }
+
+    .milestone-marker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--track);
+      border: 2px solid var(--muted);
+      margin-top: 1px;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .milestone-marker.reached .milestone-marker-dot {
+      background: var(--reached);
+      border-color: var(--reached);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
+
+    .milestone-marker.next .milestone-marker-dot {
+      background: var(--next);
+      border-color: var(--next);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    .milestone-marker-label {
+      font-size: 0.6rem;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .milestone-marker.reached .milestone-marker-label {
+      color: var(--reached);
+    }
+
+    .milestone-marker.next .milestone-marker-label {
+      color: var(--next);
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 1.25rem 0 0.65rem;
+    }
+
+    .milestone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .milestone-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid transparent;
+    }
+
+    .milestone-item.reached {
+      border-color: rgba(52, 211, 153, 0.25);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .milestone-item.next {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .milestone-item.locked {
+      opacity: 0.55;
+    }
+
+    .milestone-badge {
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .milestone-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .milestone-amount {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .milestone-reward {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .milestone-status {
+      font-size: 0.72rem;
+      margin-top: 0.25rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .milestone-item.reached .milestone-status { color: var(--reached); }
+    .milestone-item.next .milestone-status { color: var(--next); }
+    .milestone-item.locked .milestone-status { color: var(--muted); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .chart-wrap {
+      margin-top: 1rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 0.75rem 0.5rem 0.5rem;
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .chart-legend span {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 2px;
+      border-radius: 1px;
+    }
+
+    .legend-line--progress { background: var(--weight); }
+    .legend-line--goal {
+      background: transparent;
+      border-top: 2px dashed var(--weight);
+      height: 0;
+    }
+
+    .chart-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .cheer {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    .habits {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.35rem 1.15rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .habits-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .habits-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .habits-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .habit-item {
+      display: block;
+      cursor: pointer;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .habit-item:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .habit-item.done {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.4);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.15);
+    }
+
+    .habit-item input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .habit-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--muted);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: transparent;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .habit-item.done .habit-check {
+      background: var(--reached);
+      border-color: var(--reached);
+      color: #0f1419;
+    }
+
+    .habit-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .habit-item.done .habit-label {
+      color: var(--reached);
+    }
+
+    .habit-msg {
+      font-size: 0.82rem;
+      color: var(--reached);
+      margin-top: 0.45rem;
+      padding-left: calc(22px + 0.75rem);
+      min-height: 1.2em;
+      font-weight: 500;
+    }
+
+    .habits-footer {
+      margin-top: 0.85rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .loan-calc {
+      margin-top: 1rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .loan-calc-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .loan-calc-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .loan-calc-form {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .loan-calc-input-wrap {
+      flex: 1;
+      min-width: 140px;
+      position: relative;
+    }
+
+    .loan-calc-input-wrap span {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .loan-calc-input {
+      width: 100%;
+      padding: 0.65rem 0.75rem 0.65rem 1.5rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .loan-calc-input:focus {
+      outline: none;
+      border-color: var(--loan);
+      box-shadow: 0 0 0 2px var(--loan-glow);
+    }
+
+    .loan-calc-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, var(--loan));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .loan-calc-btn:hover {
+      opacity: 0.92;
+    }
+
+    .loan-calc-btn:active {
+      transform: scale(0.98);
+    }
+
+    .loan-calc-results {
+      margin-top: 0.85rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .loan-calc-results.visible {
+      display: flex;
+    }
+
+    .loan-calc-result {
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .loan-calc-result strong {
+      color: var(--loan);
+      font-weight: 700;
+    }
+
+    .loan-calc-result--note {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.3);
+      color: var(--muted);
+    }
+
+    .loan-balance-panel {
+      margin-top: 1rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .loan-balance-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .loan-balance-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .loan-balance-saved {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--loan);
+      font-weight: 600;
+    }
+
+    .loan-balance-recent {
+      margin-top: 0.75rem;
+    }
+
+    .loan-balance-recent-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .loan-balance-recent-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    .loan-balance-recent-item span:last-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .shelf-count-panel {
+      margin-top: 1rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    .shelf-count-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .shelf-count-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .shelf-count-form {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .shelf-count-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .shelf-count-input:focus {
+      outline: none;
+      border-color: var(--shelf);
+      box-shadow: 0 0 0 2px var(--shelf-glow);
+    }
+
+    .shelf-count-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #7c3aed, var(--shelf));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .shelf-count-btn:hover { opacity: 0.92; }
+    .shelf-count-btn:active { transform: scale(0.98); }
+
+    .shelf-count-saved {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--shelf);
+      font-weight: 600;
+    }
+
+    .weight-weighin-panel {
+      margin-top: 1rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .weight-weighin-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .weight-weighin-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .weight-weighin-form {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .weight-weighin-input-wrap {
+      flex: 1;
+      min-width: 140px;
+      position: relative;
+    }
+
+    .weight-weighin-input-wrap span {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .weight-weighin-input {
+      width: 100%;
+      padding: 0.65rem 2.75rem 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .weight-weighin-input:focus {
+      outline: none;
+      border-color: var(--weight);
+      box-shadow: 0 0 0 2px var(--weight-glow);
+    }
+
+    .weight-weighin-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #059669, var(--weight));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .weight-weighin-btn:hover { opacity: 0.92; }
+    .weight-weighin-btn:active { transform: scale(0.98); }
+
+    .weight-weighin-saved {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--weight);
+      font-weight: 600;
+    }
+
+    .weight-weighin-recent {
+      margin-top: 0.75rem;
+    }
+
+    .weight-weighin-recent-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .weight-weighin-recent-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    .weight-weighin-recent-item span:last-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nutrition-panel {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .nutrition-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .nutrition-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .nutrition-targets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .nutrition-target {
+      text-align: center;
+      padding: 0.55rem 0.35rem;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .nutrition-target-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--weight);
+    }
+
+    .nutrition-target-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .nutrition-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nutrition-field label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+    }
+
+    .nutrition-input {
+      width: 100%;
+      padding: 0.6rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .nutrition-input:focus {
+      outline: none;
+      border-color: var(--weight);
+      box-shadow: 0 0 0 2px var(--weight-glow);
+    }
+
+    .nutrition-macros {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .nutrition-btn {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #059669, var(--weight));
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .nutrition-btn:hover { opacity: 0.92; }
+    .nutrition-btn:active { transform: scale(0.98); }
+
+    .nutrition-today {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .nutrition-today strong { color: var(--weight); }
+
+    .nutrition-today--surplus {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    .nutrition-eta {
+      margin-top: 0.5rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .nutrition-eta strong { color: var(--reached); }
+
+    .nutrition-recent {
+      margin-top: 0.75rem;
+    }
+
+    .nutrition-recent-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .nutrition-day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      font-size: 0.78rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nutrition-day-row:last-child { border-bottom: none; }
+
+    .nutrition-day-deficit {
+      font-weight: 600;
+      color: var(--reached);
+    }
+
+    .nutrition-day-deficit.negative { color: var(--next); }
+
+    @media (max-width: 400px) {
+      .nutrition-targets { grid-template-columns: repeat(2, 1fr); }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Goals on track</h1>
+      <p>Daily habits up top — switch tabs to track each goal.</p>
+    </header>
+
+    <section class="habits" aria-labelledby="habits-heading">
+      <div class="habits-header">
+        <h2 id="habits-heading">Today's habits</h2>
+        <span class="habits-date" id="habits-date"></span>
+      </div>
+      <div class="habit-list">
+        <label class="habit-item" id="habit-payment">
+          <input type="checkbox" id="habit-payment-cb" />
+          <div class="habit-row">
+            <span class="habit-check" aria-hidden="true">✓</span>
+            <span class="habit-label">Money set aside for next payment 💸</span>
+          </div>
+          <p class="habit-msg" id="habit-payment-msg" hidden></p>
+        </label>
+        <label class="habit-item" id="habit-gamenight">
+          <input type="checkbox" id="habit-gamenight-cb" />
+          <div class="habit-row">
+            <span class="habit-check" aria-hidden="true">✓</span>
+            <span class="habit-label">Next game night scheduled 🎲</span>
+          </div>
+          <p class="habit-msg" id="habit-gamenight-msg" hidden></p>
+        </label>
+        <label class="habit-item" id="habit-workout">
+          <input type="checkbox" id="habit-workout-cb" />
+          <div class="habit-row">
+            <span class="habit-check" aria-hidden="true">✓</span>
+            <span class="habit-label">Worked out today 💪</span>
+          </div>
+          <p class="habit-msg" id="habit-workout-msg" hidden></p>
+        </label>
+      </div>
+      <p class="habits-footer">Resets at midnight — fresh start tomorrow ✨</p>
+    </section>
+
+    <nav class="goal-tabs" role="tablist" aria-label="Goals">
+      <button type="button" class="goal-tab goal-tab--loan" role="tab" id="tab-loan" aria-selected="true" aria-controls="panel-loan" data-tab="loan">🎓 Loan</button>
+      <button type="button" class="goal-tab goal-tab--weight" role="tab" id="tab-weight" aria-selected="false" aria-controls="panel-weight" data-tab="weight" tabindex="-1">💪 Weight</button>
+      <button type="button" class="goal-tab goal-tab--shelf" role="tab" id="tab-shelf" aria-selected="false" aria-controls="panel-shelf" data-tab="shelf" tabindex="-1">🎲 Shelf</button>
+    </nav>
+
+    <div class="goal-panels">
+    <!-- Student loan -->
+    <div class="goal-panel active" id="panel-loan" role="tabpanel" aria-labelledby="tab-loan">
+    <article class="goal goal--loan" id="loan-card">
+      <div class="goal-header">
+        <div>
+          <div class="goal-icon" aria-hidden="true">🎓</div>
+          <h2 class="goal-title">Student loan payoff</h2>
+          <p class="goal-sub">Counting down to $0</p>
+        </div>
+        <span class="goal-pct" id="loan-pct">0%</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="loan-bar-wrap">
+          <div class="bar-fill" id="loan-bar"></div>
+        </div>
+      </div>
+
+      <div class="loan-balance-panel" id="loan-balance-panel">
+        <p class="loan-balance-title">Update your balance</p>
+        <p class="loan-balance-hint">
+          Enter your remaining balance each month. Paid off so far updates from your starting balance minus what you enter.
+        </p>
+        <div class="loan-calc-form">
+          <label class="loan-calc-input-wrap">
+            <span>$</span>
+            <input
+              class="loan-calc-input"
+              id="loan-balance-input"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Remaining balance"
+              inputmode="decimal"
+              aria-label="Remaining loan balance in dollars"
+            />
+          </label>
+          <button type="button" class="loan-calc-btn" id="loan-balance-save-btn">Save this month</button>
+        </div>
+        <p class="loan-balance-saved" id="loan-balance-saved" hidden></p>
+        <div class="loan-balance-recent" id="loan-balance-recent" hidden>
+          <p class="loan-balance-recent-title">Recent updates</p>
+          <div id="loan-balance-recent-list"></div>
+        </div>
+      </div>
+
+      <div class="loan-calc" id="loan-calc">
+        <p class="loan-calc-title">What if you paid a little extra each month?</p>
+        <p class="loan-calc-hint">
+          Based on your current balance, a $200/month payment, and 6% interest.
+        </p>
+        <div class="loan-calc-form">
+          <label class="loan-calc-input-wrap">
+            <span>$</span>
+            <input
+              class="loan-calc-input"
+              id="loan-calc-extra"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
+              inputmode="decimal"
+              aria-label="Extra monthly payment in dollars"
+            />
+          </label>
+          <button type="button" class="loan-calc-btn" id="loan-calc-btn">Calculate</button>
+        </div>
+        <div class="loan-calc-results" id="loan-calc-results" aria-live="polite"></div>
+      </div>
+
+      <div class="milestone-markers" id="loan-milestone-markers" aria-hidden="true"></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value" id="loan-remaining">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Paid off so far</div>
+          <div class="stat-value" id="loan-paid">—</div>
+        </div>
+      </div>
+      <p class="section-label">Reward milestones</p>
+      <div class="milestone-list" id="loan-milestone-list"></div>
+      <p class="cheer" id="loan-cheer"></p>
+    </article>
+    </div>
+
+    <!-- Weight -->
+    <div class="goal-panel" id="panel-weight" role="tabpanel" aria-labelledby="tab-weight" hidden>
+    <article class="goal goal--weight" id="weight-card">
+      <div class="goal-header">
+        <div>
+          <div class="goal-icon" aria-hidden="true">💪</div>
+          <h2 class="goal-title" id="weight-title">Reach goal weight</h2>
+          <p class="goal-sub" id="weight-deadline">—</p>
+        </div>
+        <span class="goal-pct" id="weight-pct">0%</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track bar-track--weight" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="weight-bar-wrap">
+          <div class="bar-fill" id="weight-bar"></div>
+          <svg class="weight-sparkline" id="weight-sparkline" aria-hidden="true"></svg>
+        </div>
+        <div class="bar-axis-labels">
+          <span id="weight-bar-label-left">195 lbs</span>
+          <span id="weight-bar-label-right">220 lbs</span>
+        </div>
+      </div>
+
+      <div class="weight-weighin-panel" id="weight-weighin-panel">
+        <p class="weight-weighin-title">Log your weight</p>
+        <p class="weight-weighin-hint">
+          Enter your current weight each week. Progress and your trend chart update from your latest weigh-in.
+        </p>
+        <div class="weight-weighin-form">
+          <label class="weight-weighin-input-wrap">
+            <input
+              class="weight-weighin-input"
+              id="weight-weighin-input"
+              type="number"
+              min="0"
+              step="0.1"
+              placeholder="e.g. 208.7"
+              inputmode="decimal"
+              aria-label="Current weight in pounds"
+            />
+            <span>lbs</span>
+          </label>
+          <button type="button" class="weight-weighin-btn" id="weight-weighin-save-btn">Save this week</button>
+        </div>
+        <p class="weight-weighin-saved" id="weight-weighin-saved" hidden></p>
+        <div class="weight-weighin-recent" id="weight-weighin-recent" hidden>
+          <p class="weight-weighin-recent-title">Recent weigh-ins</p>
+          <div id="weight-weighin-recent-list"></div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Current weight</div>
+          <div class="stat-value" id="weight-current">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Goal weight</div>
+          <div class="stat-value" id="weight-goal">—</div>
+        </div>
+      </div>
+
+      <div class="nutrition-panel" id="nutrition-panel">
+        <p class="nutrition-title">Calorie &amp; macro planner</p>
+        <p class="nutrition-hint" id="nutrition-profile-hint"></p>
+        <div class="nutrition-targets" id="nutrition-targets"></div>
+
+        <p class="section-label" style="margin-top: 0.5rem;">Log today</p>
+        <div class="nutrition-form-grid">
+          <div class="nutrition-field">
+            <label for="nutrition-consumed">Calories eaten</label>
+            <input class="nutrition-input" id="nutrition-consumed" type="number" min="0" step="1" placeholder="e.g. 2100" inputmode="numeric" />
+          </div>
+          <div class="nutrition-field">
+            <label for="nutrition-burned">Calories burned (exercise)</label>
+            <input class="nutrition-input" id="nutrition-burned" type="number" min="0" step="1" placeholder="e.g. 400" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="nutrition-macros">
+          <div class="nutrition-field">
+            <label for="nutrition-protein">Protein (g)</label>
+            <input class="nutrition-input" id="nutrition-protein" type="number" min="0" step="1" placeholder="optional" inputmode="numeric" />
+          </div>
+          <div class="nutrition-field">
+            <label for="nutrition-carbs">Carbs (g)</label>
+            <input class="nutrition-input" id="nutrition-carbs" type="number" min="0" step="1" placeholder="optional" inputmode="numeric" />
+          </div>
+          <div class="nutrition-field">
+            <label for="nutrition-fat">Fat (g)</label>
+            <input class="nutrition-input" id="nutrition-fat" type="number" min="0" step="1" placeholder="optional" inputmode="numeric" />
+          </div>
+        </div>
+        <button type="button" class="nutrition-btn" id="nutrition-save-btn">Save today</button>
+        <div class="nutrition-today" id="nutrition-today" hidden></div>
+        <div class="nutrition-eta" id="nutrition-eta"></div>
+        <div class="nutrition-recent" id="nutrition-recent" hidden>
+          <p class="nutrition-recent-title">Recent days</p>
+          <div id="nutrition-recent-list"></div>
+        </div>
+      </div>
+
+      <p class="section-label">Weight trend</p>
+      <div class="chart-wrap">
+        <div id="weight-chart"></div>
+        <div class="chart-legend">
+          <span><i class="legend-line legend-line--progress"></i> Your weigh-ins</span>
+          <span><i class="legend-line legend-line--goal"></i> Goal weight</span>
+        </div>
+        <p class="chart-hint">Line trends down toward the left (goal). Log your weight above each week to build the chart.</p>
+      </div>
+      <p class="cheer" id="weight-cheer"></p>
+    </article>
+    </div>
+
+    <!-- Shelf of opportunity -->
+    <div class="goal-panel" id="panel-shelf" role="tabpanel" aria-labelledby="tab-shelf" hidden>
+    <article class="goal goal--shelf" id="shelf-card">
+      <div class="goal-header">
+        <div>
+          <div class="goal-icon" aria-hidden="true">🎲</div>
+          <h2 class="goal-title">Shelf of opportunity</h2>
+          <p class="goal-sub">Clear the unplayed games backlog</p>
+        </div>
+        <span class="goal-pct" id="shelf-pct">0%</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="shelf-bar-wrap">
+          <div class="bar-fill" id="shelf-bar"></div>
+        </div>
+      </div>
+
+      <div class="shelf-count-panel" id="shelf-count-panel">
+        <p class="shelf-count-title">Update your shelf</p>
+        <p class="shelf-count-hint">
+          Enter how many unplayed games are still on the shelf. Progress is based on clearing your starting backlog.
+        </p>
+        <div class="shelf-count-form">
+          <input
+            class="shelf-count-input"
+            id="shelf-count-input"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Games remaining"
+            inputmode="numeric"
+            aria-label="Unplayed games remaining on shelf"
+          />
+          <button type="button" class="shelf-count-btn" id="shelf-count-save-btn">Save count</button>
+        </div>
+        <p class="shelf-count-saved" id="shelf-count-saved" hidden></p>
+      </div>
+
+      <div class="milestone-markers" id="shelf-milestone-markers" aria-hidden="true"></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">On shelf</div>
+          <div class="stat-value" id="shelf-remaining">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Played through</div>
+          <div class="stat-value" id="shelf-cleared">—</div>
+        </div>
+      </div>
+      <p class="section-label">Reward milestones</p>
+      <div class="milestone-list" id="shelf-milestone-list"></div>
+      <p class="cheer" id="shelf-cheer"></p>
+    </article>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // EDIT YOUR NUMBERS HERE — change only the values on the right
+    // ============================================================
+
+    const GOALS = {
+      loan: {
+        startingBalance: 62000,
+        currentBalance: 61295,
+        milestones: [
+          { paidOff: 2500,  reward: "Arkham card sleeves", icon: "🃏" },
+          { paidOff: 5000,  reward: "Ayar: Children of the Sun", icon: "🎲" },
+          { paidOff: 7500,  reward: "Arkham Dividers", icon: "🃏" },
+          { paidOff: 10000, reward: "Complete Scythe bundle", icon: "🎲" },
+          { paidOff: 25000, reward: "New car — the one you've been wanting", icon: "🚗" },
+        ],
+      },
+      shelf: {
+        startingCount: 20,
+        currentRemaining: 20,
+        milestones: [
+          { remaining: 15, reward: "TBD", icon: "🎁" },
+          { remaining: 10, reward: "TBD", icon: "🎁" },
+          { remaining: 5,  reward: "TBD", icon: "🎁" },
+        ],
+      },
+      weight: {
+        startingWeight: 220,
+        currentWeight: 208.7,
+        goalWeight: 195,
+        deadline: "2026-11-27",
+        // Your stats for calorie estimates (edit if needed)
+        profile: {
+          age: 52,
+          sex: "male",
+          heightInches: 70, // 5'10"
+          activityLevel: "light", // sedentary | light | moderate | active
+        },
+        // Add one entry each time you step on the scale (oldest first)
+        history: [
+          { date: "2026-01-15", weight: 220 },
+          { date: "2026-02-28", weight: 216.5 },
+          { date: "2026-04-10", weight: 212.8 },
+          { date: "2026-05-31", weight: 208.7 },
+        ],
+      },
+    };
+
+    // ============================================================
+    // You don't need to edit below this line
+    // ============================================================
+
+    function formatMoney(n) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(n);
+    }
+
+    function formatWeight(n) {
+      const rounded = Math.round(n * 10) / 10;
+      const num = rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1);
+      return `${num} lbs`;
+    }
+
+    function formatMoneyShort(n) {
+      if (n >= 1000) return `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`;
+      return formatMoney(n);
+    }
+
+    function pickCheer(pct, messages) {
+      if (pct >= 100) return messages.done;
+      if (pct >= 75) return messages.high;
+      if (pct >= 40) return messages.mid;
+      if (pct > 0) return messages.low;
+      return messages.start;
+    }
+
+    function renderLoanMilestones(paid, startingBalance) {
+      const milestones = GOALS.loan.milestones;
+      const markersEl = document.getElementById("loan-milestone-markers");
+      const listEl = document.getElementById("loan-milestone-list");
+      let nextAssigned = false;
+
+      markersEl.innerHTML = milestones
+        .map((m) => {
+          const pos = startingBalance > 0
+            ? Math.min(98, Math.max(2, (m.paidOff / startingBalance) * 100))
+            : 0;
+          const reached = paid >= m.paidOff;
+          const isNext = !reached && !nextAssigned;
+          if (isNext) nextAssigned = true;
+          const cls = reached ? "reached" : isNext ? "next" : "";
+          return `
+            <div class="milestone-marker ${cls}" style="left: ${pos}%">
+              <div class="milestone-marker-dot"></div>
+              <span class="milestone-marker-label">${formatMoneyShort(m.paidOff)}</span>
+            </div>`;
+        })
+        .join("");
+
+      nextAssigned = false;
+      listEl.innerHTML = milestones
+        .map((m) => {
+          const reached = paid >= m.paidOff;
+          const isNext = !reached && !nextAssigned;
+          if (isNext) nextAssigned = true;
+          const status = reached ? "reached" : isNext ? "next" : "locked";
+          const remaining = Math.max(0, m.paidOff - paid);
+
+          let statusText;
+          if (reached) statusText = "Unlocked — treat yourself!";
+          else if (isNext) statusText = `${formatMoney(remaining)} to go · Next reward`;
+          else statusText = `${formatMoney(remaining)} to go`;
+
+          return `
+            <div class="milestone-item ${status}">
+              <span class="milestone-badge" aria-hidden="true">${m.icon}</span>
+              <div class="milestone-body">
+                <div class="milestone-amount">${formatMoney(m.paidOff)} paid off</div>
+                <div class="milestone-reward">${m.reward}</div>
+                <div class="milestone-status">${statusText}</div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    const LOAN_CALC = {
+      annualRate: 0.06,
+      basePayment: 200,
+    };
+
+    function formatMonthsFriendly(months) {
+      if (months < 12) return `${months} month${months === 1 ? "" : "s"}`;
+      const years = Math.floor(months / 12);
+      const rem = months % 12;
+      const yearPart = `${years} year${years === 1 ? "" : "s"}`;
+      if (rem === 0) return yearPart;
+      return `${yearPart} and ${rem} month${rem === 1 ? "" : "s"}`;
+    }
+
+    function simulateLoanPayoff(balance, monthlyPayment, annualRate) {
+      const monthlyRate = annualRate / 12;
+      let months = 0;
+      let totalInterest = 0;
+      let b = balance;
+      const maxMonths = 1200;
+
+      while (b > 0.005 && months < maxMonths) {
+        const interest = b * monthlyRate;
+        const principal = monthlyPayment - interest;
+        if (principal <= 0) return null;
+        totalInterest += interest;
+        b = Math.max(0, b - principal);
+        months++;
+      }
+
+      if (months >= maxMonths) return null;
+      return { months, totalInterest };
+    }
+
+    function runLoanCalculator() {
+      const extra = Math.max(0, Number(document.getElementById("loan-calc-extra").value) || 0);
+      const balance = GOALS.loan.currentBalance;
+      const { annualRate, basePayment } = LOAN_CALC;
+      const totalPayment = basePayment + extra;
+      const resultsEl = document.getElementById("loan-calc-results");
+
+      const baseline = simulateLoanPayoff(balance, basePayment, annualRate);
+      const accelerated = extra > 0
+        ? simulateLoanPayoff(balance, totalPayment, annualRate)
+        : null;
+
+      resultsEl.className = "loan-calc-results visible";
+
+      if (extra === 0) {
+        if (!baseline) {
+          resultsEl.innerHTML =
+            `<p class="loan-calc-result loan-calc-result--note">At 6% interest on your current balance, $200/month doesn't quite chip away at the loan yet. Enter an extra amount to see what's possible!</p>`;
+          return;
+        }
+        resultsEl.innerHTML = `
+          <p class="loan-calc-result">Paying $200/month, you'd be done in about <strong>${formatMonthsFriendly(baseline.months)}</strong> — and pay about <strong>${formatMoney(Math.round(baseline.totalInterest))}</strong> in interest along the way.</p>
+          <p class="loan-calc-result loan-calc-result--note">Add an extra amount above and hit Calculate to see how much sooner you could finish!</p>`;
+        return;
+      }
+
+      if (!accelerated) {
+        resultsEl.innerHTML =
+          `<p class="loan-calc-result loan-calc-result--note">An extra ${formatMoney(extra)}/month (${formatMoney(totalPayment)} total) still isn't enough to pay the loan down at 6% interest. Try a bigger number!</p>`;
+        return;
+      }
+
+      if (!baseline) {
+        resultsEl.innerHTML = `
+          <p class="loan-calc-result">Paying an extra <strong>${formatMoney(extra)}</strong> each month (${formatMoney(totalPayment)} total) gets you debt-free in about <strong>${formatMonthsFriendly(accelerated.months)}</strong>.</p>
+          <p class="loan-calc-result">Along the way you'd pay about <strong>${formatMoney(Math.round(accelerated.totalInterest))}</strong> in interest — every extra dollar you add above helps shrink that number.</p>`;
+        return;
+      }
+
+      const monthsSaved = baseline.months - accelerated.months;
+      const interestSaved = baseline.totalInterest - accelerated.totalInterest;
+
+      if (monthsSaved <= 0) {
+        resultsEl.innerHTML =
+          `<p class="loan-calc-result loan-calc-result--note">That extra amount doesn't change the payoff timeline much — try going a bit higher!</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = `
+        <p class="loan-calc-result">Paying an extra <strong>${formatMoney(extra)}</strong> each month (${formatMoney(totalPayment)} total) gets you debt-free about <strong>${formatMonthsFriendly(monthsSaved)} sooner</strong> — that's ${formatMonthsFriendly(accelerated.months)} instead of ${formatMonthsFriendly(baseline.months)}.</p>
+        <p class="loan-calc-result">You'd also keep about <strong>${formatMoney(Math.round(interestSaved))}</strong> that would otherwise go to interest. That's money back in your pocket.</p>`;
+    }
+
+    function initLoanCalculator() {
+      document.getElementById("loan-calc-btn").addEventListener("click", runLoanCalculator);
+      document.getElementById("loan-calc-extra").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runLoanCalculator();
+      });
+    }
+
+    const LOAN_BALANCE_STORAGE_KEY = "goal-tracker-loan-balance";
+
+    function monthKey(date = new Date()) {
+      return date.toISOString().slice(0, 7);
+    }
+
+    function formatMonthLabel(monthStr) {
+      const [year, month] = monthStr.split("-").map(Number);
+      return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    function loadLoanBalanceState() {
+      try {
+        const raw = localStorage.getItem(LOAN_BALANCE_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (typeof data.currentBalance !== "number" || !Array.isArray(data.history)) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLoanBalanceState(state) {
+      localStorage.setItem(LOAN_BALANCE_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyLoanBalanceState() {
+      const saved = loadLoanBalanceState();
+      if (saved) {
+        GOALS.loan.currentBalance = saved.currentBalance;
+      }
+    }
+
+    function renderLoanBalanceRecent(history) {
+      const wrap = document.getElementById("loan-balance-recent");
+      const list = document.getElementById("loan-balance-recent-list");
+      const entries = [...history]
+        .sort((a, b) => b.month.localeCompare(a.month))
+        .slice(0, 6);
+
+      if (!entries.length) {
+        wrap.hidden = true;
+        return;
+      }
+
+      wrap.hidden = false;
+      list.innerHTML = entries
+        .map(
+          (e) =>
+            `<div class="loan-balance-recent-item"><span>${formatMonthLabel(e.month)}</span><span>${formatMoney(e.balance)}</span></div>`
+        )
+        .join("");
+    }
+
+    function syncLoanBalanceUI(state) {
+      const input = document.getElementById("loan-balance-input");
+      const savedMsg = document.getElementById("loan-balance-saved");
+      input.value = GOALS.loan.currentBalance;
+      savedMsg.hidden = true;
+      renderLoanBalanceRecent(state?.history || []);
+    }
+
+    function saveLoanBalance() {
+      const balance = Number(document.getElementById("loan-balance-input").value);
+      const savedMsg = document.getElementById("loan-balance-saved");
+
+      if (!Number.isFinite(balance) || balance < 0) {
+        savedMsg.textContent = "Enter a valid remaining balance.";
+        savedMsg.hidden = false;
+        return;
+      }
+
+      const month = monthKey();
+      const saved = loadLoanBalanceState() || { currentBalance: GOALS.loan.currentBalance, history: [] };
+      const history = saved.history.filter((e) => e.month !== month);
+      history.push({ month, balance });
+
+      const state = { currentBalance: balance, history };
+      saveLoanBalanceState(state);
+      GOALS.loan.currentBalance = balance;
+      updateLoan();
+      syncLoanBalanceUI(state);
+
+      const paid = Math.max(0, GOALS.loan.startingBalance - balance);
+      savedMsg.textContent = `Saved for ${formatMonthLabel(month)} — ${formatMoney(paid)} paid off so far.`;
+      savedMsg.hidden = false;
+    }
+
+    function initLoanBalanceTracker() {
+      applyLoanBalanceState();
+      const state = loadLoanBalanceState();
+      syncLoanBalanceUI(state);
+      document.getElementById("loan-balance-save-btn").addEventListener("click", saveLoanBalance);
+      document.getElementById("loan-balance-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") saveLoanBalance();
+      });
+    }
+
+    function updateLoan() {
+      const { startingBalance, currentBalance } = GOALS.loan;
+      const paid = Math.max(0, startingBalance - currentBalance);
+      const pct = startingBalance > 0
+        ? Math.min(100, Math.round((paid / startingBalance) * 100))
+        : 100;
+
+      document.getElementById("loan-pct").textContent = `${pct}%`;
+      document.getElementById("loan-bar").style.width = `${pct}%`;
+      document.getElementById("loan-remaining").textContent = formatMoney(currentBalance);
+      document.getElementById("loan-paid").textContent = formatMoney(paid);
+      document.getElementById("loan-bar-wrap").setAttribute("aria-valuenow", pct);
+
+      renderLoanMilestones(paid, startingBalance);
+
+      document.getElementById("loan-cheer").textContent = pickCheer(pct, {
+        start: "Every payment moves the needle. Your first reward is waiting at $2.5k paid.",
+        low: "Momentum is building — keep stacking wins toward those Arkham upgrades.",
+        mid: "You're past the halfway mark on what you've paid down. Stay steady.",
+        high: "So close to freedom. Finish strong.",
+        done: "Debt-free. Celebrate — you earned it.",
+      });
+    }
+
+    const SHELF_STORAGE_KEY = "goal-tracker-shelf-count";
+
+    function loadShelfState() {
+      try {
+        const raw = localStorage.getItem(SHELF_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (typeof data.currentRemaining !== "number") return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveShelfState(state) {
+      localStorage.setItem(SHELF_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyShelfState() {
+      const saved = loadShelfState();
+      if (saved) {
+        GOALS.shelf.currentRemaining = saved.currentRemaining;
+      }
+    }
+
+    function renderShelfMilestones(cleared, startingCount, currentRemaining) {
+      const milestones = [...GOALS.shelf.milestones].sort((a, b) => b.remaining - a.remaining);
+      const markersEl = document.getElementById("shelf-milestone-markers");
+      const listEl = document.getElementById("shelf-milestone-list");
+      let nextAssigned = false;
+
+      markersEl.innerHTML = milestones
+        .map((m) => {
+          const pos = startingCount > 0
+            ? Math.min(98, Math.max(2, ((startingCount - m.remaining) / startingCount) * 100))
+            : 0;
+          const reached = currentRemaining <= m.remaining;
+          const isNext = !reached && !nextAssigned;
+          if (isNext) nextAssigned = true;
+          const cls = reached ? "reached" : isNext ? "next" : "";
+          return `
+            <div class="milestone-marker ${cls}" style="left: ${pos}%">
+              <div class="milestone-marker-dot"></div>
+              <span class="milestone-marker-label">${m.remaining} left</span>
+            </div>`;
+        })
+        .join("");
+
+      nextAssigned = false;
+      listEl.innerHTML = milestones
+        .map((m) => {
+          const reached = currentRemaining <= m.remaining;
+          const isNext = !reached && !nextAssigned;
+          if (isNext) nextAssigned = true;
+          const status = reached ? "reached" : isNext ? "next" : "locked";
+          const gamesToGo = Math.max(0, currentRemaining - m.remaining);
+
+          let statusText;
+          if (reached) statusText = "Unlocked — treat yourself!";
+          else if (isNext) statusText = `${gamesToGo} game${gamesToGo === 1 ? "" : "s"} to go · Next reward`;
+          else statusText = `${gamesToGo} game${gamesToGo === 1 ? "" : "s"} to go`;
+
+          return `
+            <div class="milestone-item ${status}">
+              <span class="milestone-badge" aria-hidden="true">${m.icon}</span>
+              <div class="milestone-body">
+                <div class="milestone-amount">${m.remaining} games left on shelf</div>
+                <div class="milestone-reward">${m.reward}</div>
+                <div class="milestone-status">${statusText}</div>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function updateShelf() {
+      const { startingCount, currentRemaining } = GOALS.shelf;
+      const cleared = Math.max(0, Math.min(startingCount, startingCount - currentRemaining));
+      const pct = startingCount > 0
+        ? Math.min(100, Math.round((cleared / startingCount) * 100))
+        : 100;
+
+      document.getElementById("shelf-pct").textContent = `${pct}%`;
+      document.getElementById("shelf-bar").style.width = `${pct}%`;
+      document.getElementById("shelf-remaining").textContent = `${currentRemaining} game${currentRemaining === 1 ? "" : "s"}`;
+      document.getElementById("shelf-cleared").textContent = `${cleared} game${cleared === 1 ? "" : "s"}`;
+      document.getElementById("shelf-bar-wrap").setAttribute("aria-valuenow", pct);
+
+      renderShelfMilestones(cleared, startingCount, currentRemaining);
+
+      document.getElementById("shelf-cheer").textContent = pickCheer(pct, {
+        start: "Twenty games of possibility. Pick one and make it count.",
+        low: "The shelf is shrinking — momentum on the table.",
+        mid: "Half the backlog cleared. You're actually playing your collection.",
+        high: "Almost there — the shelf of opportunity is nearly empty.",
+        done: "Shelf cleared. Time to curate the next wave.",
+      });
+    }
+
+    function syncShelfCountUI() {
+      document.getElementById("shelf-count-input").value = GOALS.shelf.currentRemaining;
+      document.getElementById("shelf-count-saved").hidden = true;
+    }
+
+    function saveShelfCount() {
+      const remaining = Number(document.getElementById("shelf-count-input").value);
+      const savedMsg = document.getElementById("shelf-count-saved");
+      const { startingCount } = GOALS.shelf;
+
+      if (!Number.isFinite(remaining) || remaining < 0) {
+        savedMsg.textContent = "Enter a valid number of games.";
+        savedMsg.hidden = false;
+        return;
+      }
+
+      const state = { currentRemaining: remaining };
+      saveShelfState(state);
+      GOALS.shelf.currentRemaining = remaining;
+      updateShelf();
+      syncShelfCountUI();
+
+      const cleared = Math.max(0, startingCount - remaining);
+      savedMsg.textContent = `Saved — ${cleared} game${cleared === 1 ? "" : "s"} played through so far.`;
+      savedMsg.hidden = false;
+    }
+
+    function initShelfTracker() {
+      applyShelfState();
+      syncShelfCountUI();
+      document.getElementById("shelf-count-save-btn").addEventListener("click", saveShelfCount);
+      document.getElementById("shelf-count-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") saveShelfCount();
+      });
+    }
+
+    const TAB_STORAGE_KEY = "goal-tracker-active-tab";
+    const VALID_TABS = ["loan", "weight", "shelf"];
+
+    function switchGoalTab(tabId) {
+      if (!VALID_TABS.includes(tabId)) tabId = "loan";
+
+      VALID_TABS.forEach((id) => {
+        const tab = document.getElementById(`tab-${id}`);
+        const panel = document.getElementById(`panel-${id}`);
+        const active = id === tabId;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+        panel.classList.toggle("active", active);
+        panel.hidden = !active;
+      });
+
+      localStorage.setItem(TAB_STORAGE_KEY, tabId);
+    }
+
+    function initGoalTabs() {
+      const saved = localStorage.getItem(TAB_STORAGE_KEY);
+      const initial = VALID_TABS.includes(saved) ? saved : "loan";
+      switchGoalTab(initial);
+
+      document.querySelectorAll(".goal-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchGoalTab(btn.dataset.tab));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          const idx = VALID_TABS.indexOf(btn.dataset.tab);
+          const next = e.key === "ArrowRight"
+            ? VALID_TABS[(idx + 1) % VALID_TABS.length]
+            : VALID_TABS[(idx - 1 + VALID_TABS.length) % VALID_TABS.length];
+          switchGoalTab(next);
+          document.getElementById(`tab-${next}`).focus();
+        });
+      });
+    }
+
+    const WEIGHT_STORAGE_KEY = "goal-tracker-weight-log";
+    const WEIGHT_SEED_HISTORY = [...GOALS.weight.history];
+
+    function weekKey(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function formatWeekLabel(weekStr) {
+      const [year, wPart] = weekStr.split("-W");
+      return `Week ${Number(wPart)}, ${year}`;
+    }
+
+    function mergeWeightHistory(savedHistory) {
+      const byDate = new Map(WEIGHT_SEED_HISTORY.map((e) => [e.date, { ...e }]));
+      (savedHistory || []).forEach((e) => {
+        byDate.set(e.date, { date: e.date, weight: e.weight });
+      });
+      return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function loadWeightState() {
+      try {
+        const raw = localStorage.getItem(WEIGHT_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (typeof data.currentWeight !== "number" || !Array.isArray(data.history)) return null;
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveWeightState(state) {
+      localStorage.setItem(WEIGHT_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyWeightState() {
+      const saved = loadWeightState();
+      if (!saved) return;
+      GOALS.weight.currentWeight = saved.currentWeight;
+      GOALS.weight.history = mergeWeightHistory(saved.history);
+    }
+
+    function renderWeightWeighinRecent(history) {
+      const wrap = document.getElementById("weight-weighin-recent");
+      const list = document.getElementById("weight-weighin-recent-list");
+      const entries = [...history]
+        .sort((a, b) => b.week.localeCompare(a.week))
+        .slice(0, 8);
+
+      if (!entries.length) {
+        wrap.hidden = true;
+        return;
+      }
+
+      wrap.hidden = false;
+      list.innerHTML = entries
+        .map(
+          (e) =>
+            `<div class="weight-weighin-recent-item"><span>${formatWeekLabel(e.week)}</span><span>${formatWeight(e.weight)}</span></div>`
+        )
+        .join("");
+    }
+
+    function syncWeightWeighinUI(state) {
+      const input = document.getElementById("weight-weighin-input");
+      const savedMsg = document.getElementById("weight-weighin-saved");
+      input.value = GOALS.weight.currentWeight;
+      savedMsg.hidden = true;
+      renderWeightWeighinRecent(state?.history || []);
+    }
+
+    function saveWeightWeighin() {
+      const weight = Number(document.getElementById("weight-weighin-input").value);
+      const savedMsg = document.getElementById("weight-weighin-saved");
+      const { startingWeight, goalWeight } = GOALS.weight;
+
+      if (!Number.isFinite(weight) || weight <= 0) {
+        savedMsg.textContent = "Enter a valid weight.";
+        savedMsg.hidden = false;
+        return;
+      }
+
+      const week = weekKey();
+      const date = todayKey();
+      const saved = loadWeightState() || { currentWeight: GOALS.weight.currentWeight, history: [] };
+      const history = saved.history.filter((e) => e.week !== week);
+      history.push({ week, date, weight });
+
+      const state = { currentWeight: weight, history };
+      saveWeightState(state);
+      GOALS.weight.currentWeight = weight;
+      GOALS.weight.history = mergeWeightHistory(history);
+      updateWeight();
+      syncWeightWeighinUI(state);
+
+      const lostSoFar = Math.max(0, startingWeight - weight);
+      const left = Math.max(0, weight - goalWeight);
+      savedMsg.textContent = `Saved for ${formatWeekLabel(week)} — ${lostSoFar.toFixed(1)} lbs lost so far, ${left.toFixed(1)} lbs to go.`;
+      savedMsg.hidden = false;
+    }
+
+    function initWeightTracker() {
+      applyWeightState();
+      const state = loadWeightState();
+      syncWeightWeighinUI(state);
+      document.getElementById("weight-weighin-save-btn").addEventListener("click", saveWeightWeighin);
+      document.getElementById("weight-weighin-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") saveWeightWeighin();
+      });
+    }
+
+    function getWeightPoints() {
+      const { currentWeight, history } = GOALS.weight;
+      const points = [...history].sort((a, b) => a.date.localeCompare(b.date));
+      const last = points[points.length - 1];
+      if (!last || last.weight !== currentWeight) {
+        points.push({
+          date: new Date().toISOString().slice(0, 10),
+          weight: currentWeight,
+        });
+      }
+      return points;
+    }
+
+    function renderWeightSparkline() {
+      const { startingWeight, goalWeight } = GOALS.weight;
+      const points = getWeightPoints();
+      const svg = document.getElementById("weight-sparkline");
+      if (!svg || points.length < 2) return;
+
+      const w = 400;
+      const h = 40;
+      const padX = 6;
+      const padY = 6;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      const weights = points.map((p) => p.weight);
+      const yMin = Math.min(goalWeight, ...weights);
+      const yMax = Math.max(startingWeight, ...weights);
+      const yRange = yMax - yMin || 1;
+
+      const t0 = new Date(points[0].date + "T12:00:00").getTime();
+      const t1 = new Date(points[points.length - 1].date + "T12:00:00").getTime();
+      const tRange = t1 - t0 || 1;
+
+      const x = (dateStr) => {
+        const t = new Date(dateStr + "T12:00:00").getTime();
+        return padX + plotW - ((t - t0) / tRange) * plotW;
+      };
+      const y = (weight) => padY + ((weight - yMin) / yRange) * plotH;
+
+      const path = points
+        .map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.date).toFixed(1)} ${y(p.weight).toFixed(1)}`)
+        .join(" ");
+
+      const last = points[points.length - 1];
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.innerHTML = `
+        <path d="${path}" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${x(last.date)}" cy="${y(last.weight)}" r="3.5" fill="#10b981" stroke="#0f1419" stroke-width="1"/>`;
+    }
+
+    function renderWeightChart() {
+      const { startingWeight, goalWeight } = GOALS.weight;
+      const points = getWeightPoints();
+      const container = document.getElementById("weight-chart");
+
+      if (points.length < 2) {
+        container.innerHTML =
+          '<p class="chart-hint">Add at least two dates to <code>history</code> to see your trend line.</p>';
+        return;
+      }
+
+      const W = 480;
+      const H = 200;
+      const pad = { top: 16, right: 16, bottom: 36, left: 44 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const weights = points.map((p) => p.weight);
+      const yMin = Math.min(goalWeight - 3, ...weights);
+      const yMax = Math.max(startingWeight + 3, ...weights);
+      const yRange = yMax - yMin || 1;
+
+      const t0 = new Date(points[0].date + "T12:00:00").getTime();
+      const t1 = new Date(points[points.length - 1].date + "T12:00:00").getTime();
+      const tRange = t1 - t0 || 1;
+
+      // Time flows right → left so the trend line slopes down toward the goal (left)
+      const x = (dateStr) => {
+        const t = new Date(dateStr + "T12:00:00").getTime();
+        return pad.left + plotW - ((t - t0) / tRange) * plotW;
+      };
+      const y = (w) => pad.top + ((w - yMin) / yRange) * plotH;
+
+      const linePath = points
+        .map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.date).toFixed(1)} ${y(p.weight).toFixed(1)}`)
+        .join(" ");
+
+      const areaPath =
+        linePath +
+        ` L ${x(points[points.length - 1].date).toFixed(1)} ${(pad.top + plotH).toFixed(1)}` +
+        ` L ${x(points[0].date).toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+      const goalY = y(goalWeight);
+      const yTicks = [yMax, (yMax + yMin) / 2, yMin].map((val) => ({
+        val,
+        py: y(val),
+        label: val.toFixed(0),
+      }));
+
+      const xLabelEvery = Math.max(1, Math.floor(points.length / 4));
+      const xLabels = points
+        .filter((_, i) => i % xLabelEvery === 0 || i === points.length - 1)
+        .map((p) => {
+          const d = new Date(p.date + "T12:00:00");
+          return {
+            px: x(p.date),
+            label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          };
+        });
+
+      const dots = points
+        .map((p, i) => {
+          const isLast = i === points.length - 1;
+          const cx = x(p.date);
+          const cy = y(p.weight);
+          const r = isLast ? 5 : 3.5;
+          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${isLast ? "#10b981" : "#6ee7b7"}" stroke="#0f1419" stroke-width="1.5"/>`;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight trend toward ${goalWeight} pounds">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${yTicks
+            .map(
+              (t) => `
+            <line x1="${pad.left}" y1="${t.py}" x2="${pad.left + plotW}" y2="${t.py}" stroke="#2a3548" stroke-width="1"/>
+            <text x="${pad.left - 8}" y="${t.py + 4}" text-anchor="end" fill="#8b9cb3" font-size="10">${t.label}</text>`
+            )
+            .join("")}
+          <line x1="${pad.left}" y1="${goalY}" x2="${pad.left + plotW}" y2="${goalY}"
+            stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
+          <text x="${pad.left - 4}" y="${goalY + 4}" text-anchor="end" fill="#10b981" font-size="9" opacity="0.9">goal</text>
+          <path d="${areaPath}" fill="url(#areaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          ${xLabels
+            .map(
+              (l) =>
+                `<text x="${l.px}" y="${H - 10}" text-anchor="middle" fill="#8b9cb3" font-size="9">${l.label}</text>`
+            )
+            .join("")}
+          <text x="${pad.left}" y="${H - 22}" text-anchor="start" fill="#10b981" font-size="9" font-weight="600">now →</text>
+          <text x="${pad.left + plotW}" y="${H - 22}" text-anchor="end" fill="#8b9cb3" font-size="9">← start</text>
+        </svg>`;
+    }
+
+    function updateWeight() {
+      const { startingWeight, currentWeight, goalWeight, deadline } = GOALS.weight;
+      const totalToLose = startingWeight - goalWeight;
+      const lostSoFar = startingWeight - currentWeight;
+      const left = Math.max(0, currentWeight - goalWeight);
+      const pct = totalToLose > 0
+        ? Math.min(100, Math.round((lostSoFar / totalToLose) * 100))
+        : 100;
+
+      const deadlineDate = new Date(deadline + "T12:00:00");
+      const deadlineLabel = deadlineDate.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+
+      document.getElementById("weight-title").textContent =
+        `Reach ${goalWeight} lbs by Thanksgiving`;
+      document.getElementById("weight-deadline").textContent =
+        `Started at ${startingWeight} lbs · ${left.toFixed(1)} lbs to go · ${deadlineLabel}`;
+      document.getElementById("weight-pct").textContent = `${pct}%`;
+      document.getElementById("weight-bar").style.width = `${pct}%`;
+      document.getElementById("weight-bar-label-left").textContent = `${goalWeight} lbs`;
+      document.getElementById("weight-bar-label-right").textContent = `${startingWeight} lbs`;
+      document.getElementById("weight-current").textContent = formatWeight(currentWeight);
+      document.getElementById("weight-goal").textContent = formatWeight(goalWeight);
+      document.getElementById("weight-bar-wrap").setAttribute("aria-valuenow", pct);
+
+      renderWeightSparkline();
+      renderWeightChart();
+
+      document.getElementById("weight-cheer").textContent = pickCheer(pct, {
+        start: "Small habits add up. One step at a time.",
+        low: "You're on the board — consistency beats perfection.",
+        mid: "More than halfway from start to goal. Trust the process.",
+        high: "Thanksgiving is in sight. You're doing the work.",
+        done: "Goal weight reached. Enjoy the holiday feeling great.",
+      });
+
+      updateNutrition();
+    }
+
+    const NUTRITION_STORAGE_KEY = "goal-tracker-nutrition-logs";
+    const CAL_PER_LB = 3500;
+
+    const ACTIVITY_MULTIPLIERS = {
+      sedentary: 1.2,
+      light: 1.375,
+      moderate: 1.55,
+      active: 1.725,
+    };
+
+    function lbsToKg(lbs) {
+      return lbs * 0.453592;
+    }
+
+    function inchesToCm(inches) {
+      return inches * 2.54;
+    }
+
+    function calcBMR(weightLbs, profile) {
+      const w = lbsToKg(weightLbs);
+      const h = inchesToCm(profile.heightInches);
+      const a = profile.age;
+      if (profile.sex === "male") {
+        return 10 * w + 6.25 * h - 5 * a + 5;
+      }
+      return 10 * w + 6.25 * h - 5 * a - 161;
+    }
+
+    function calcTDEE(weightLbs, profile) {
+      const mult = ACTIVITY_MULTIPLIERS[profile.activityLevel] || ACTIVITY_MULTIPLIERS.light;
+      return Math.round(calcBMR(weightLbs, profile) * mult);
+    }
+
+    function calcNutritionPlan() {
+      const { currentWeight, goalWeight, profile } = GOALS.weight;
+      const tdee = calcTDEE(currentWeight, profile);
+      const targetCalories = tdee - 500;
+      const proteinG = Math.round(currentWeight * 0.75);
+      const proteinCal = proteinG * 4;
+      const fatG = Math.round((targetCalories * 0.28) / 9);
+      const fatCal = fatG * 9;
+      const carbG = Math.max(0, Math.round((targetCalories - proteinCal - fatCal) / 4));
+      const lbsToGo = Math.max(0, currentWeight - goalWeight);
+      return { tdee, targetCalories, proteinG, carbG, fatG, lbsToGo };
+    }
+
+    function loadNutritionLogs() {
+      try {
+        const raw = localStorage.getItem(NUTRITION_STORAGE_KEY);
+        if (!raw) return {};
+        const data = JSON.parse(raw);
+        return data.logs && typeof data.logs === "object" ? data.logs : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveNutritionLogs(logs) {
+      localStorage.setItem(NUTRITION_STORAGE_KEY, JSON.stringify({ logs }));
+    }
+
+    function getTodayNutritionLog() {
+      return loadNutritionLogs()[todayKey()] || null;
+    }
+
+    function formatCal(n) {
+      return `${Math.round(n).toLocaleString()} cal`;
+    }
+
+    function formatDaysFriendly(days) {
+      if (days < 14) return `about ${Math.round(days)} day${Math.round(days) === 1 ? "" : "s"}`;
+      if (days < 60) return `about ${Math.round(days / 7)} week${Math.round(days / 7) === 1 ? "" : "s"}`;
+      const months = Math.round(days / 30);
+      if (months < 24) return `about ${months} month${months === 1 ? "" : "s"}`;
+      return formatMonthsFriendly(Math.round(days / 30));
+    }
+
+    function dayDeficit(entry, tdee) {
+      const consumed = Number(entry.consumed) || 0;
+      const burned = Number(entry.burned) || 0;
+      return tdee + burned - consumed;
+    }
+
+    function estimateGoalETA(logs, plan) {
+      const entries = Object.entries(logs)
+        .filter(([, e]) => (Number(e.consumed) || 0) > 0)
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (entries.length === 0) {
+        return {
+          text: `Log a few days of eating and exercise to estimate when you'll hit ${GOALS.weight.goalWeight} lbs.`,
+          hasEstimate: false,
+        };
+      }
+
+      const deficits = entries.map(([, e]) => dayDeficit(e, plan.tdee));
+      const avgDeficit = deficits.reduce((s, d) => s + d, 0) / deficits.length;
+
+      if (avgDeficit <= 50) {
+        return {
+          text: entries.length < 3
+            ? "Keep logging — once you have a few days in, we'll estimate your timeline."
+            : "Your recent days are averaging a small deficit. A little more gap between eaten and burned calories will speed things up.",
+          hasEstimate: false,
+        };
+      }
+
+      const totalDeficitNeeded = plan.lbsToGo * CAL_PER_LB;
+      const daysLeft = totalDeficitNeeded / avgDeficit;
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + Math.round(daysLeft));
+      const dateLabel = targetDate.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+
+      return {
+        text: `Based on your last ${entries.length} logged day${entries.length === 1 ? "" : "s"} (avg <strong>${Math.round(avgDeficit)} cal</strong> under maintenance), you'd reach <strong>${GOALS.weight.goalWeight} lbs</strong> in <strong>${formatDaysFriendly(daysLeft)}</strong> — around <strong>${dateLabel}</strong>.`,
+        hasEstimate: true,
+      };
+    }
+
+    function renderNutritionTodaySummary(entry, plan) {
+      const el = document.getElementById("nutrition-today");
+      if (!entry || !(Number(entry.consumed) > 0)) {
+        el.hidden = true;
+        return;
+      }
+
+      const consumed = Number(entry.consumed) || 0;
+      const burned = Number(entry.burned) || 0;
+      const deficit = dayDeficit(entry, plan.tdee);
+      const vsTarget = plan.targetCalories - consumed + burned;
+
+      let html = `Today: <strong>${formatCal(consumed)}</strong> eaten`;
+      if (burned > 0) html += `, <strong>${formatCal(burned)}</strong> burned exercising`;
+      html += `. Net: <strong>${Math.abs(Math.round(deficit))} cal ${deficit >= 0 ? "under" : "over"}</strong> maintenance.`;
+
+      if (vsTarget > 0) {
+        html += ` You're <strong>${Math.round(vsTarget)} cal</strong> under your daily target — nice.`;
+        el.className = "nutrition-today";
+      } else if (vsTarget < -100) {
+        html += ` You're <strong>${Math.round(Math.abs(vsTarget))} cal</strong> above your daily target.`;
+        el.className = "nutrition-today nutrition-today--surplus";
+      } else {
+        el.className = "nutrition-today";
+      }
+
+      const p = Number(entry.protein) || 0;
+      const c = Number(entry.carbs) || 0;
+      const f = Number(entry.fat) || 0;
+      if (p || c || f) {
+        const parts = [];
+        if (p) parts.push(`protein ${p}g / ${plan.proteinG}g`);
+        if (c) parts.push(`carbs ${c}g / ${plan.carbG}g`);
+        if (f) parts.push(`fat ${f}g / ${plan.fatG}g`);
+        html += `<br><span style="color: var(--muted); font-size: 0.8rem;">Macros: ${parts.join(" · ")}</span>`;
+      }
+
+      el.innerHTML = html;
+      el.hidden = false;
+    }
+
+    function renderNutritionRecent(logs, plan) {
+      const wrap = document.getElementById("nutrition-recent");
+      const list = document.getElementById("nutrition-recent-list");
+      const entries = Object.entries(logs)
+        .filter(([, e]) => (Number(e.consumed) || 0) > 0)
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .slice(0, 7);
+
+      if (entries.length === 0) {
+        wrap.hidden = true;
+        return;
+      }
+
+      list.innerHTML = entries
+        .map(([date, e]) => {
+          const d = new Date(date + "T12:00:00");
+          const label = date === todayKey()
+            ? "Today"
+            : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+          const deficit = dayDeficit(e, plan.tdee);
+          const cls = deficit >= 0 ? "" : " negative";
+          const sign = deficit >= 0 ? "−" : "+";
+          return `
+            <div class="nutrition-day-row">
+              <span>${label} · ${Number(e.consumed)} eaten${Number(e.burned) ? `, ${Number(e.burned)} burned` : ""}</span>
+              <span class="nutrition-day-deficit${cls}">${sign}${Math.abs(Math.round(deficit))} cal</span>
+            </div>`;
+        })
+        .join("");
+      wrap.hidden = false;
+    }
+
+    function fillNutritionForm(entry) {
+      const set = (id, val) => {
+        document.getElementById(id).value = val != null && val !== "" ? val : "";
+      };
+      if (!entry) {
+        ["nutrition-consumed", "nutrition-burned", "nutrition-protein", "nutrition-carbs", "nutrition-fat"]
+          .forEach((id) => set(id, ""));
+        return;
+      }
+      set("nutrition-consumed", entry.consumed);
+      set("nutrition-burned", entry.burned);
+      set("nutrition-protein", entry.protein);
+      set("nutrition-carbs", entry.carbs);
+      set("nutrition-fat", entry.fat);
+    }
+
+    function updateNutrition() {
+      const plan = calcNutritionPlan();
+      const { profile } = GOALS.weight;
+      const heightFt = Math.floor(profile.heightInches / 12);
+      const heightIn = profile.heightInches % 12;
+
+      document.getElementById("nutrition-profile-hint").textContent =
+        `${profile.age}-year-old male, ${heightFt}'${heightIn}" · ~${formatCal(plan.tdee)} to maintain · aim for ~${formatCal(plan.targetCalories)}/day to lose ~1 lb/week`;
+
+      document.getElementById("nutrition-targets").innerHTML = `
+        <div class="nutrition-target">
+          <div class="nutrition-target-value">${plan.targetCalories}</div>
+          <div class="nutrition-target-label">Calories</div>
+        </div>
+        <div class="nutrition-target">
+          <div class="nutrition-target-value">${plan.proteinG}g</div>
+          <div class="nutrition-target-label">Protein</div>
+        </div>
+        <div class="nutrition-target">
+          <div class="nutrition-target-value">${plan.carbG}g</div>
+          <div class="nutrition-target-label">Carbs</div>
+        </div>
+        <div class="nutrition-target">
+          <div class="nutrition-target-value">${plan.fatG}g</div>
+          <div class="nutrition-target-label">Fat</div>
+        </div>`;
+
+      const logs = loadNutritionLogs();
+      const today = getTodayNutritionLog();
+      fillNutritionForm(today);
+      renderNutritionTodaySummary(today, plan);
+      renderNutritionRecent(logs, plan);
+
+      const eta = estimateGoalETA(logs, plan);
+      document.getElementById("nutrition-eta").innerHTML = eta.text;
+    }
+
+    function saveTodayNutrition() {
+      const consumed = Number(document.getElementById("nutrition-consumed").value);
+      if (!consumed || consumed <= 0) {
+        document.getElementById("nutrition-today").hidden = false;
+        document.getElementById("nutrition-today").className = "nutrition-today nutrition-today--surplus";
+        document.getElementById("nutrition-today").textContent = "Enter calories eaten to save today's log.";
+        return;
+      }
+
+      const entry = {
+        consumed,
+        burned: Number(document.getElementById("nutrition-burned").value) || 0,
+        protein: Number(document.getElementById("nutrition-protein").value) || 0,
+        carbs: Number(document.getElementById("nutrition-carbs").value) || 0,
+        fat: Number(document.getElementById("nutrition-fat").value) || 0,
+      };
+
+      const logs = loadNutritionLogs();
+      logs[todayKey()] = entry;
+      saveNutritionLogs(logs);
+      updateNutrition();
+    }
+
+    function initNutritionPlanner() {
+      document.getElementById("nutrition-save-btn").addEventListener("click", saveTodayNutrition);
+    }
+
+    const HABITS_STORAGE_KEY = "goal-tracker-daily-habits";
+
+    const HABIT_KEYS = ["payment", "gamenight", "workout"];
+
+    const HABIT_CHEERS = {
+      payment: [
+        "Funds locked and loaded — payment day is covered.",
+        "No scramble at the end of the month. Well played.",
+        "Future you won't have to worry about this one.",
+      ],
+      gamenight: [
+        "Date on the calendar — the shelf awaits!",
+        "Locked in! Time to shrink that backlog.",
+        "A game night planned is a game night happening.",
+      ],
+      workout: [
+        "Beast mode: activated.",
+        "Consistency beats perfection — nice one!",
+        "Your goals called; they're proud of you.",
+      ],
+    };
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function emptyHabits() {
+      const state = { date: todayKey() };
+      HABIT_KEYS.forEach((key) => {
+        state[key] = false;
+        state[`${key}Msg`] = "";
+      });
+      return state;
+    }
+
+    function loadHabits() {
+      try {
+        const raw = localStorage.getItem(HABITS_STORAGE_KEY);
+        if (!raw) return emptyHabits();
+        const data = JSON.parse(raw);
+        if (data.date !== todayKey()) return emptyHabits();
+        const state = { date: todayKey() };
+        HABIT_KEYS.forEach((key) => {
+          state[key] = !!data[key];
+          state[`${key}Msg`] = data[`${key}Msg`] || "";
+        });
+        return state;
+      } catch {
+        return emptyHabits();
+      }
+    }
+
+    function saveHabits(state) {
+      const payload = { date: todayKey() };
+      HABIT_KEYS.forEach((key) => {
+        payload[key] = !!state[key];
+        payload[`${key}Msg`] = state[`${key}Msg`] || "";
+      });
+      localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function pickHabitCheer(key) {
+      const list = HABIT_CHEERS[key];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function setHabitUI(key, checked, message) {
+      const item = document.getElementById(`habit-${key}`);
+      const msgEl = document.getElementById(`habit-${key}-msg`);
+      const cb = document.getElementById(`habit-${key}-cb`);
+      cb.checked = checked;
+      item.classList.toggle("done", checked);
+      if (checked && message) {
+        msgEl.textContent = message;
+        msgEl.hidden = false;
+      } else {
+        msgEl.textContent = "";
+        msgEl.hidden = true;
+      }
+    }
+
+    function initHabits() {
+      const state = loadHabits();
+      document.getElementById("habits-date").textContent = new Date().toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+
+      HABIT_KEYS.forEach((key) => {
+        setHabitUI(key, state[key], state[`${key}Msg`]);
+      });
+
+      function onToggle(key) {
+        const state = loadHabits();
+        const checked = document.getElementById(`habit-${key}-cb`).checked;
+        const message = checked ? pickHabitCheer(key) : "";
+        state[key] = checked;
+        state[`${key}Msg`] = message;
+        setHabitUI(key, checked, message);
+        saveHabits(state);
+      }
+
+      HABIT_KEYS.forEach((key) => {
+        document.getElementById(`habit-${key}-cb`).addEventListener("change", () => onToggle(key));
+      });
+    }
+
+    initGoalTabs();
+    initLoanBalanceTracker();
+    initShelfTracker();
+    initWeightTracker();
+    updateLoan();
+    updateWeight();
+    updateShelf();
+    initHabits();
+    initLoanCalculator();
+    initNutritionPlanner();
+  </script>
+</body>
+</html>

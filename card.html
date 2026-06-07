@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marvel Champions Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --bg-elevated: #121216;
+      --sticky-bg: #0e0e12;
+      --card: #101014;
+      --marvel-red: #E23636;
+      --marvel-red-bright: #ff4d4d;
+      --marvel-gold: #F0A500;
+      --marvel-gold-bright: #ffc233;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.55);
+      --track: rgba(255, 255, 255, 0.1);
+      --win: #22c55e;
+      --win-glow: rgba(34, 197, 94, 0.45);
+      --loss: #E23636;
+      --loss-glow: rgba(226, 54, 54, 0.45);
+      --empty: #25252c;
+      --border: rgba(240, 165, 0, 0.22);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 1.5rem 1rem 1rem;
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(226, 54, 54, 0.18), transparent),
+        radial-gradient(ellipse 50% 35% at 100% 0%, rgba(240, 165, 0, 0.1), transparent);
+    }
+
+    header {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto 1rem;
+      flex-shrink: 0;
+    }
+
+    .header-panel {
+      background: linear-gradient(145deg, #16161c 0%, #0f0f13 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem 1.25rem;
+      box-shadow:
+        0 0 0 1px rgba(226, 54, 54, 0.08) inset,
+        0 12px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--marvel-red), var(--marvel-gold), var(--marvel-red));
+    }
+
+    header h1 {
+      font-family: "Oswald", "Inter", sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+      background: linear-gradient(90deg, var(--text) 0%, var(--marvel-gold-bright) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stats {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 540px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stat-block {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stat-block:first-child label span:first-child { color: var(--marvel-gold-bright); }
+    .stat-block:last-child label span:first-child { color: var(--marvel-red-bright); }
+
+    .stat-block label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+
+    .stat-block label span:last-child {
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-fill-gold {
+      background: linear-gradient(90deg, #c47d00, var(--marvel-gold), var(--marvel-gold-bright));
+      box-shadow: 0 0 12px rgba(240, 165, 0, 0.5);
+    }
+
+    .bar-fill-red {
+      background: linear-gradient(90deg, #a82020, var(--marvel-red), var(--marvel-red-bright));
+      box-shadow: 0 0 12px rgba(226, 54, 54, 0.5);
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .summary span {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+    }
+
+    .summary strong { font-weight: 800; }
+    .summary span:nth-child(1) strong { color: var(--text); }
+    .summary span:nth-child(2) strong { color: var(--win); }
+    .summary span:nth-child(3) strong { color: var(--marvel-red-bright); }
+
+    .grid-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.75rem;
+    }
+
+    th, td {
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    th:last-child, td:last-child { border-right: none; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+
+    .corner {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 5;
+      background: var(--sticky-bg);
+      width: 1%;
+      white-space: nowrap;
+      box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid rgba(240, 165, 0, 0.15) !important;
+    }
+
+    .col-header {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--bg-elevated);
+      padding: 0.5rem 0.35rem;
+      vertical-align: bottom;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(240, 165, 0, 0.15) !important;
+    }
+
+    .col-header-text {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.03em;
+      color: var(--marvel-gold);
+      white-space: nowrap;
+    }
+
+    .row-header {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--sticky-bg);
+      padding: 0 0.75rem;
+      width: 1%;
+      height: 28px;
+      font-weight: 600;
+      font-size: 0.72rem;
+      color: var(--text);
+      white-space: nowrap;
+      text-align: left;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+      border-right: 1px solid rgba(240, 165, 0, 0.15) !important;
+    }
+
+    .cell {
+      width: 100%;
+      height: 28px;
+      min-width: 28px;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+      background: var(--empty);
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .cell:hover {
+      transform: scale(1.08);
+      z-index: 1;
+      position: relative;
+    }
+
+    .cell.win {
+      background: var(--win);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 8px var(--win-glow);
+    }
+
+    .cell.loss {
+      background: var(--loss);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 8px var(--loss-glow);
+    }
+
+    .cell:focus-visible {
+      outline: 2px solid var(--marvel-gold);
+      outline-offset: -2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-panel">
+      <h1>Marvel Champions Tracker</h1>
+      <p>Click a cell to cycle: unplayed → Win → Loss → clear</p>
+
+      <div class="stats">
+        <div class="stat-block">
+          <label>
+            <span>Heroes Played</span>
+            <span id="heroes-played-text">0 / 0</span>
+          </label>
+          <div class="bar-track"><div class="bar-fill bar-fill-gold" id="heroes-played-bar" style="width: 0%"></div></div>
+        </div>
+        <div class="stat-block">
+          <label>
+            <span>Villains Defeated</span>
+            <span id="villains-defeated-text">0 / 0</span>
+          </label>
+          <div class="bar-track"><div class="bar-fill bar-fill-red" id="villains-defeated-bar" style="width: 0%"></div></div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <span>Games: <strong id="total-games">0</strong></span>
+        <span>Wins: <strong id="total-wins">0</strong></span>
+        <span>Losses: <strong id="total-losses">0</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid-wrap">
+    <table id="grid"></table>
+  </div>
+
+  <script>
+    const HEROES = [
+      "Adam Warlock", "Angel (Warren Worthington III)", "Ant-Man (Scott Lang)", "Bishop (Lucas Bishop)",
+      "Black Panther (T'Challa)", "Black Panther (Shuri)", "Black Widow (Natalia Romanova)", "Cable (Nathan Summers)",
+      "Captain America (Steve Rogers)", "Captain Marvel (Carol Danvers)", "Colossus (Peter Rasputin)", "Cyclops (Scott Summers)", "Deadpool (Wade Wilson)",
+      "Doctor Strange (Stephen Strange)", "Domino (Neenah Thurman)", "Drax", "Falcon (Sam Wilson)", "Gambit (Remy LeBeau)", "Gamora", "Ghost-Spider",
+      "Groot", "Hawkeye (Clint Barton)", "Hercules", "Hulk (Bruce Banner)", "Hulkling (Teddy Altman)", "Iceman (Bobby Drake)", "Iron Man", "Ironheart (Riri Williams)",
+      "Jubilee (Jubilation Lee)", "Magik (Illyana Rasputin)", "Magneto (Eric Lehnsherr)", "Maria Hill", "Ms. Marvel (Kamala Khan)", "Nebula", "Nick Fury", "Nightcrawler (Kurt Wagner)", "Nova (Sam Alexander)", "Phoenix (Jean Grey)",
+      "Psylocke (Betsy Braddock)", "Quicksilver (Pietro Maximoff)", "Rocket Raccoon", "Rogue (Anna Marie)", "Scarlet Witch (Wanda Maximoff)", "Shadowcat (Kitty Pryde)",
+      "She-Hulk (Jennifer Walters)", "Silk (Tilda Johnson)", "SP//dr", "Spectrum", "Spider-Ham", "Spider-Man (Peter Parker)",
+      "Spider-Man (Miles Morales)", "Spider-Woman (Jessica Drew)", "Star-Lord (Peter Quill)", "Storm (Ororo Munroe)", "Thor (Odinson)", "Valkyrie (Brunnhilde)",
+      "Venom (Flash Thompson)", "Vision", "War Machine (James Rhodes)", "Wasp (Janet van Dyne)", "Winter Soldier (Bucky Barnes)", "Wolverine (Logan)",
+      "Wonder Man (Simon Williams)", "X-23 (Laura Kinney)"
+    ];
+
+    const VILLAINS = [
+      "Absorbing Man", "Brotherhood of Badoon", "Captain America", "Captain Marvel", "Crossbones", "Ebony Maw",
+      "Escape the Museum (Collector II)", "Hela", "Infiltrate the Museum (Collector I)", "Iron Man",
+      "Juggernaut", "Kang (Immortus)", "Kang (Iron Lad)", "Kang (Rama-Tut)",
+      "Kang (Scarlet Centurion)", "Klaw", "Loki", "Magneto", "Magog", "Mansion Attack",
+      "Master Mold", "Mister Sinister", "Mojo", "Morlock Siege (Marauders)",
+      "Mutagen Formula (Green Goblin)", "Mysterio", "Nebula", "On the Run (Marauders)",
+      "Project Wideawake", "Red Skull", "Rhino", "Risky Business (Norman Osborn)",
+      "Ronan the Accuser", "Sabretooth", "Sandman", "She-Hulk", "Spider-Woman", "Spiral", "Stryfe", "Taskmaster",
+      "Thanos", "The Hood", "The Sinister Six", "Tower Defense (Proxima/Corvus)",
+      "Ultron", "Venom", "Venom Goblin", "Vision", "Wrecking Crew", "Zola"
+    ];
+
+    const STORAGE_KEY = "mc-champions-tracker-v4";
+    const V3_STORAGE_KEY = "mc-champions-tracker-v3";
+    const V2_STORAGE_KEY = "mc-champions-tracker-v2";
+    const LEGACY_STORAGE_KEY = "mc-champions-tracker-v1";
+    const PREV_V3_VILLAINS = [
+      "Absorbing Man", "Brotherhood of Badoon", "Crossbones", "Ebony Maw",
+      "Escape the Museum (Collector II)", "Hela", "Infiltrate the Museum (Collector I)",
+      "Juggernaut", "Kang (Immortus)", "Kang (Iron Lad)", "Kang (Rama-Tut)",
+      "Kang (Scarlet Centurion)", "Klaw", "Loki", "Magneto", "Magog", "Mansion Attack",
+      "Master Mold", "Mister Sinister", "Mojo", "Morlock Siege (Marauders)",
+      "Mutagen Formula (Green Goblin)", "Mysterio", "Nebula", "On the Run (Marauders)",
+      "Project Wideawake", "Red Skull", "Rhino", "Risky Business (Norman Osborn)",
+      "Ronan the Accuser", "Sabretooth", "Sandman", "Spiral", "Stryfe", "Taskmaster",
+      "Thanos", "The Hood", "The Sinister Six", "Tower Defense (Proxima/Corvus)",
+      "Ultron", "Venom", "Venom Goblin", "Wrecking Crew", "Zola"
+    ];
+    const PREV_V2_VILLAINS = [
+      "Apocalypse", "Carnage", "Collector", "Corvus Glaive", "Crossbones", "Ebony Maw",
+      "Electro", "Green Goblin", "Hela", "Iron Man", "Juggernaut", "Kang", "Klaw",
+      "Loki", "Magneto (villain)", "Mojo", "Mysterio", "Mystique", "Nebula (villain)",
+      "Proxima Midnight", "Rhino", "Ronan", "Sabretooth", "Sandman", "Taskmaster",
+      "Thanos", "Ultron", "Venom (villain)", "Vulture", "Wrecking Crew"
+    ];
+    const VILLAIN_RENAMES = {
+      "Collector": "Infiltrate the Museum (Collector I)",
+      "Corvus Glaive": "Tower Defense (Proxima/Corvus)",
+      "Green Goblin": "Mutagen Formula (Green Goblin)",
+      "Kang": "Kang (Immortus)",
+      "Magneto (villain)": "Magneto",
+      "Nebula (villain)": "Nebula",
+      "Proxima Midnight": "Tower Defense (Proxima/Corvus)",
+      "Ronan": "Ronan the Accuser",
+      "Venom (villain)": "Venom"
+    };
+    const LEGACY_HEROES = [
+      "Iron Man", "Spider-Man", "Black Panther", "Captain Marvel", "She-Hulk",
+      "Captain America", "Ms. Marvel", "Thor", "Black Widow", "Doctor Strange",
+      "Hulk", "Hawkeye", "Spider-Woman", "Ant-Man", "Wasp", "Quicksilver",
+      "Scarlet Witch", "Rocket Raccoon", "Groot", "Star-Lord", "Gamora", "Drax",
+      "Venom", "Spectrum", "Adam Warlock", "Nebula", "War Machine", "Valkyrie",
+      "Vision", "Spider-Man (Miles)", "Ghost-Spider", "Nova", "Ironheart",
+      "Spider-Ham", "SP//dr", "Colossus", "Shadowcat", "Cyclops", "Phoenix",
+      "Wolverine", "Storm", "Gambit", "Rogue", "Cable", "Domino", "Psylocke",
+      "Angel", "X-23", "Deadpool", "Iceman", "Jubilee", "Nightcrawler", "Magneto",
+      "Shuri", "Silk", "Falcon", "Winter Soldier", "Wonder Man", "Hercules"
+    ];
+    const LEGACY_VILLAINS = [
+      "Rhino", "Klaw", "Ultron", "Green Goblin", "Wrecking Crew", "Kang", "Ronan",
+      "Collector", "Nebula (villain)", "Hela", "Loki", "Thanos", "Ebony Maw",
+      "Proxima Midnight", "Corvus Glaive", "Mysterio", "Sandman", "Venom (villain)",
+      "Vulture", "Electro", "Carnage", "Sabretooth", "Mystique", "Juggernaut",
+      "Magneto (villain)", "Mojo", "Apocalypse"
+    ];
+    const CYCLE = [null, "win", "loss"];
+
+    let results = loadResults();
+
+    function migrateLegacyResults(raw) {
+      const legacy = JSON.parse(raw);
+      const migrated = {};
+
+      for (const [k, value] of Object.entries(legacy)) {
+        const [hi, vi] = k.split("-").map(Number);
+        const hero = LEGACY_HEROES[hi];
+        const villain = LEGACY_VILLAINS[vi];
+        if (!hero || !villain) continue;
+
+        const newHi = HEROES.indexOf(hero);
+        const newVi = VILLAINS.indexOf(villain);
+        if (newHi === -1 || newVi === -1) continue;
+
+        migrated[key(newHi, newVi)] = value;
+      }
+
+      return migrated;
+    }
+
+    function migrateV3Results(raw) {
+      const old = JSON.parse(raw);
+      const migrated = {};
+
+      for (const [k, value] of Object.entries(old)) {
+        const [hi, vi] = k.split("-").map(Number);
+        const oldName = PREV_V3_VILLAINS[vi];
+        if (!oldName) continue;
+
+        const newVi = VILLAINS.indexOf(oldName);
+        if (newVi === -1) continue;
+
+        migrated[key(hi, newVi)] = value;
+      }
+
+      return migrated;
+    }
+
+    function migrateV2Results(raw) {
+      const old = JSON.parse(raw);
+      const migrated = {};
+
+      for (const [k, value] of Object.entries(old)) {
+        const [hi, vi] = k.split("-").map(Number);
+        const oldName = PREV_V2_VILLAINS[vi];
+        if (!oldName) continue;
+
+        const newName = VILLAIN_RENAMES[oldName] ?? (VILLAINS.includes(oldName) ? oldName : null);
+        if (!newName) continue;
+
+        const newVi = VILLAINS.indexOf(newName);
+        if (newVi === -1) continue;
+
+        migrated[key(hi, newVi)] = value;
+      }
+
+      return migrated;
+    }
+
+    function loadResults() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+
+        const v3Raw = localStorage.getItem(V3_STORAGE_KEY);
+        if (v3Raw) {
+          const migrated = migrateV3Results(v3Raw);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+
+        const v2Raw = localStorage.getItem(V2_STORAGE_KEY);
+        if (v2Raw) {
+          const migrated = migrateV2Results(v2Raw);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const migrated = migrateLegacyResults(legacyRaw);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+
+        return {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveResults() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+    }
+
+    function key(heroIdx, villainIdx) {
+      return heroIdx + "-" + villainIdx;
+    }
+
+    function cycleResult(current) {
+      const idx = CYCLE.indexOf(current);
+      return CYCLE[(idx + 1) % CYCLE.length];
+    }
+
+    function buildGrid() {
+      const table = document.getElementById("grid");
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      const corner = document.createElement("th");
+      corner.className = "corner";
+      corner.scope = "col";
+      headerRow.appendChild(corner);
+
+      VILLAINS.forEach((name, vi) => {
+        const th = document.createElement("th");
+        th.className = "col-header";
+        th.scope = "col";
+        th.title = name;
+        const label = document.createElement("span");
+        label.className = "col-header-text";
+        label.textContent = name;
+        th.appendChild(label);
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      HEROES.forEach((hero, hi) => {
+        const tr = document.createElement("tr");
+
+        const th = document.createElement("th");
+        th.className = "row-header";
+        th.scope = "row";
+        th.textContent = hero;
+        th.title = hero;
+        tr.appendChild(th);
+
+        VILLAINS.forEach((_, vi) => {
+          const td = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell";
+          btn.dataset.hero = hi;
+          btn.dataset.villain = vi;
+          btn.setAttribute("aria-label", hero + " vs " + VILLAINS[vi] + ": unplayed");
+          btn.addEventListener("click", onCellClick);
+          td.appendChild(btn);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+    }
+
+    function applyCellState(btn, value) {
+      btn.classList.remove("win", "loss");
+      const hi = +btn.dataset.hero;
+      const vi = +btn.dataset.villain;
+      const label = HEROES[hi] + " vs " + VILLAINS[vi];
+
+      if (value === "win") {
+        btn.classList.add("win");
+        btn.setAttribute("aria-label", label + ": win");
+      } else if (value === "loss") {
+        btn.classList.add("loss");
+        btn.setAttribute("aria-label", label + ": loss");
+      } else {
+        btn.setAttribute("aria-label", label + ": unplayed");
+      }
+    }
+
+    function onCellClick(e) {
+      const btn = e.currentTarget;
+      const hi = +btn.dataset.hero;
+      const vi = +btn.dataset.villain;
+      const k = key(hi, vi);
+      const next = cycleResult(results[k] ?? null);
+
+      if (next === null) {
+        delete results[k];
+      } else {
+        results[k] = next;
+      }
+
+      applyCellState(btn, next);
+      saveResults();
+      updateStats();
+    }
+
+    function restoreGrid() {
+      document.querySelectorAll(".cell").forEach((btn) => {
+        const k = key(+btn.dataset.hero, +btn.dataset.villain);
+        applyCellState(btn, results[k] ?? null);
+      });
+    }
+
+    function updateStats() {
+      const playedHeroes = new Set();
+      const defeatedVillains = new Set();
+      let totalGames = 0;
+      let totalWins = 0;
+      let totalLosses = 0;
+
+      for (const [k, value] of Object.entries(results)) {
+        const [hi, vi] = k.split("-").map(Number);
+        if (value === "win" || value === "loss") {
+          playedHeroes.add(hi);
+          totalGames++;
+          if (value === "win") {
+            totalWins++;
+            defeatedVillains.add(vi);
+          } else {
+            totalLosses++;
+          }
+        }
+      }
+
+      const heroPct = HEROES.length ? (playedHeroes.size / HEROES.length) * 100 : 0;
+      const villainPct = VILLAINS.length ? (defeatedVillains.size / VILLAINS.length) * 100 : 0;
+
+      document.getElementById("heroes-played-text").textContent =
+        playedHeroes.size + " / " + HEROES.length;
+      document.getElementById("heroes-played-bar").style.width = heroPct + "%";
+
+      document.getElementById("villains-defeated-text").textContent =
+        defeatedVillains.size + " / " + VILLAINS.length;
+      document.getElementById("villains-defeated-bar").style.width = villainPct + "%";
+
+      document.getElementById("total-games").textContent = totalGames;
+      document.getElementById("total-wins").textContent = totalWins;
+      document.getElementById("total-losses").textContent = totalLosses;
+    }
+
+    buildGrid();
+    restoreGrid();
+    updateStats();
+  </script>
+</body>
+</html>
